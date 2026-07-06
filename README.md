@@ -18,18 +18,28 @@ Nenhum arquivo do usuário é enviado a servidores.
 
 ## Stack
 
-HTML + CSS + JavaScript puro, sem build. Bibliotecas (heic2any, jsPDF, pdf.js)
+[Astro](https://astro.build) (saída 100% estática, `output: 'static'`), sem
+React/Vue/Tailwind. Layout comum em `src/layouts/Base.astro` e
+`src/components/AdSlot.astro`; cada página em `src/pages/*.astro` contém só o
+conteúdo único (hero, ferramenta, SEO, FAQ, schema JSON-LD). `styles.css` e
+`shared.js` ficam em `public/`, servidos sem alteração. O JS de cada
+ferramenta e o `shared.js` são incluídos com `is:inline` para o Astro não
+processar/mover esses scripts. Bibliotecas (heic2any, jsPDF, pdf.js)
 carregadas via CDN apenas quando usadas.
+
+## Desenvolvimento
+
+```bash
+npm install
+npm run dev       # http://localhost:4321
+npm run build     # gera dist/
+npm run preview   # serve o build de dist/
+```
 
 ## Deploy
 
-Site estático — funciona em Vercel, Netlify ou GitHub Pages.
-Na Vercel: importe o repositório, sem configuração extra (o `vercel.json` já ativa clean URLs).
-
-## Antes de publicar
-
-Substitua `converteonline.com.br` pelo domínio real em todos os arquivos:
-
-```bash
-grep -rl "SEU-DOMINIO" . | xargs sed -i 's/converteonline.com.br/seudominio.com/g'
-```
+Publicado na Vercel (detecta Astro automaticamente, build `astro build`,
+output `dist/`), com deploy automático a cada push em `main` via integração
+com o GitHub. Sitemap gerado por `@astrojs/sitemap` (`site` configurado em
+`astro.config.mjs`); `politica-de-privacidade` fica de fora por ter
+`noindex`.
