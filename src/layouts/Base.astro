@@ -1,0 +1,65 @@
+---
+import AdSlot from '../components/AdSlot.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical: string;
+  badge?: string;
+  noindex?: boolean;
+  showAds?: boolean;
+  adResponsive?: boolean;
+  footerText?: string;
+}
+
+const {
+  title,
+  description,
+  canonical,
+  badge = "🔒 Seus arquivos nunca saem do seu aparelho",
+  noindex = false,
+  showAds = true,
+  adResponsive = false,
+  footerText = "ConverteOnline — processamento 100% no navegador.",
+} = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{title}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={canonical}>
+{noindex && <meta name="robots" content="noindex, follow">}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<slot name="head" />
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="/">Converte<span class="dot">Online</span></a>
+    <span class="badge">{badge}</span>
+  </div>
+</header>
+
+{showAds && <AdSlot responsive={adResponsive} />}
+
+<slot />
+
+{showAds && <AdSlot responsive={adResponsive} />}
+
+<footer>
+  <nav>
+    <slot name="footer-nav" />
+  </nav>
+  {footerText}
+</footer>
+
+<slot name="scripts" />
+</body>
+</html>

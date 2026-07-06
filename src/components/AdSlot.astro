@@ -1,0 +1,7 @@
+---
+interface Props {
+  responsive?: boolean;
+}
+const { responsive = false } = Astro.props;
+---
+<div class="ad-slot"><div class="ad-box">Espaço reservado — Anúncio{responsive ? " (responsivo)" : ""}</div></div>

@@ -1,0 +1,179 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="Foto 3x4 Online Grátis — Recortar Foto para Concurso e Documentos | ConverteOnline"
+  description="Transforme qualquer foto em 3x4, 5x7 ou medida personalizada, direto no navegador. Ajuste o enquadramento, baixe em JPG em alta resolução. Grátis, sem enviar sua foto."
+  canonical="https://converteonline.com.br/foto-3x4"
+  badge="🔒 Suas fotos nunca saem do seu aparelho"
+>
+<Fragment slot="head">
+<style is:global>
+.crop-stage{display:none;margin-top:18px}
+.crop-stage.show{display:block}
+#cropCanvas{max-width:100%;border:1px solid var(--line);border-radius:var(--radius);
+  background:#fff;display:block;margin:0 auto;touch-action:none;cursor:grab}
+#cropCanvas:active{cursor:grabbing}
+.crop-hint{text-align:center;font-size:.8rem;color:var(--ink-soft);margin-top:8px}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Como fazer foto 3x4 pelo celular?","acceptedAnswer":{"@type":"Answer","text":"Tire uma foto de frente com fundo claro, envie na ferramenta, arraste para enquadrar o rosto no formato 3x4 e baixe o JPG em alta resolução."}},
+{"@type":"Question","name":"A foto sai em qual resolução?","acceptedAnswer":{"@type":"Answer","text":"O recorte 3x4 é gerado em 354 por 472 pixels, equivalente a 3 por 4 centímetros em 300 DPI, padrão aceito em impressão e sistemas de inscrição."}},
+{"@type":"Question","name":"Serve para concurso público?","acceptedAnswer":{"@type":"Answer","text":"Sim, o formato e a resolução seguem o padrão exigido pela maioria dos editais. Confira sempre as regras específicas do seu edital sobre fundo e vestimenta."}}]}
+</script>
+</Fragment>
+
+<main class="wrap">
+  <p class="crumb"><a href="/">← Todas as ferramentas</a></p>
+  <div class="hero">
+    <h1>Foto <em>3x4</em> online, direto do celular</h1>
+    <p>Envie uma foto, arraste para enquadrar o rosto e baixe no formato exato para concursos, carteirinhas e documentos.</p>
+  </div>
+
+  <div class="tool">
+    <div class="controls" style="margin:0 0 16px">
+      <label>Formato:
+        <select class="num" id="format" style="width:auto">
+          <option value="3x4" selected>3x4 cm (padrão)</option>
+          <option value="5x7">5x7 cm</option>
+          <option value="2x2">2x2 polegadas (visto EUA)</option>
+        </select>
+      </label>
+      <label>Zoom:
+        <input type="range" id="zoom" min="100" max="300" value="100">
+      </label>
+    </div>
+
+    <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Selecionar ou arrastar uma foto">
+      <div class="dz-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>
+        </svg>
+      </div>
+      <strong>Envie a foto do rosto</strong>
+      <span>de frente, com fundo claro e boa iluminação</span>
+      <div class="dz-formats"><i>JPG</i><i>PNG</i><i>HEIC</i><i>WEBP</i></div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*,.heic,.heif">
+
+    <div class="crop-stage" id="cropStage">
+      <canvas id="cropCanvas" width="354" height="472" aria-label="Área de enquadramento da foto"></canvas>
+      <p class="crop-hint">Arraste a foto para posicionar · use o Zoom para aproximar</p>
+      <button class="btn btn-primary btn-block" id="downloadBtn">Baixar foto em JPG</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <section>
+      <h2>Foto 3x4 para concurso, sem sair de casa</h2>
+      <p>A maioria dos editais de <strong>concursos públicos, vestibulares e carteirinhas</strong> exige foto 3x4 recente, de frente e com fundo claro. Você não precisa pagar em papelaria: tire a foto com o celular encostado na parede (peça para alguém fotografar ou use o timer), envie aqui, enquadre e baixe. O arquivo sai em <strong>354×472 pixels (300 DPI)</strong> — o padrão aceito em sistemas de inscrição e gráficas.</p>
+    </section>
+    <section>
+      <h2>Dicas para a foto ser aceita</h2>
+      <p>Use <strong>fundo branco ou claro</strong> (uma parede lisa resolve), olhe direto para a câmera, sem óculos escuros ou boné, com expressão neutra. Ilumine o rosto de frente — luz de janela funciona bem. Se o sistema de inscrição tiver limite de tamanho de arquivo, passe o resultado no nosso <a href="/compressor-foto">compressor de foto</a>.</p>
+    </section>
+    <section id="faq">
+      <h2>Perguntas frequentes</h2>
+      <details><summary>A foto é enviada para algum servidor?</summary><p>Não. O recorte acontece inteiramente no seu navegador. Sua foto nunca sai do aparelho.</p></details>
+      <details><summary>Posso imprimir o resultado?</summary><p>Sim. A resolução de 300 DPI é adequada para impressão em papel fotográfico no tamanho real.</p></details>
+      <details><summary>Serve para visto americano?</summary><p>Use a opção 2x2 polegadas, que gera a foto no formato 600×600 pixels exigido pelo governo dos EUA.</p></details>
+    </section>
+  </div>
+</main>
+
+<Fragment slot="footer-nav"><a href="/">Todas as ferramentas</a><a href="/compressor-foto">Comprimir foto</a><a href="/conversor-jpg">Converter JPG</a><a href="/politica-de-privacidade">Privacidade</a></Fragment>
+
+<Fragment slot="scripts">
+<script src="/shared.js" is:inline></script>
+<script is:inline>
+(function(){
+  const SIZES = { "3x4": [354, 472], "5x7": [591, 827], "2x2": [600, 600] };
+  const dz = document.getElementById("dropzone");
+  const input = document.getElementById("fileInput");
+  const stage = document.getElementById("cropStage");
+  const canvas = document.getElementById("cropCanvas");
+  const ctx = canvas.getContext("2d");
+  const zoomEl = document.getElementById("zoom");
+  const formatEl = document.getElementById("format");
+  const dlBtn = document.getElementById("downloadBtn");
+
+  let img = null, offX = 0, offY = 0, dragging = false, lastX = 0, lastY = 0;
+
+  function outSize(){ return SIZES[formatEl.value]; }
+
+  function baseScale(){
+    const [w, h] = outSize();
+    return Math.max(w / img.naturalWidth, h / img.naturalHeight); // cobre todo o quadro
+  }
+  function totalScale(){ return baseScale() * (zoomEl.value / 100); }
+
+  function clampOffsets(){
+    const [w, h] = outSize();
+    const s = totalScale();
+    const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+    const minX = w - dw, minY = h - dh; // offsets sempre <= 0
+    offX = Math.min(0, Math.max(minX, offX));
+    offY = Math.min(0, Math.max(minY, offY));
+  }
+
+  function draw(){
+    if (!img) return;
+    const [w, h] = outSize();
+    canvas.width = w; canvas.height = h;
+    clampOffsets();
+    const s = totalScale();
+    ctx.fillStyle = "#FFF"; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, offX, offY, img.naturalWidth * s, img.naturalHeight * s);
+  }
+
+  setupDropzone(dz, input, async files => {
+    if (!files.length) return;
+    try{
+      dz.querySelector("strong").textContent = "Carregando…";
+      img = await loadImage(files[0]);
+      offX = offY = 0; zoomEl.value = 100;
+      stage.classList.add("show");
+      dz.querySelector("strong").textContent = "Trocar foto";
+      dz.querySelector("span").textContent = "toque para escolher outra imagem";
+      draw();
+      stage.scrollIntoView({ behavior: "smooth", block: "center" });
+    }catch(e){
+      dz.querySelector("strong").textContent = "Não foi possível ler esta imagem";
+    }
+  });
+
+  zoomEl.addEventListener("input", draw);
+  formatEl.addEventListener("change", () => { offX = offY = 0; draw(); });
+
+  // Arrastar (mouse + toque) via Pointer Events
+  canvas.addEventListener("pointerdown", e => {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!dragging || !img) return;
+    const rect = canvas.getBoundingClientRect();
+    const scaleView = canvas.width / rect.width; // canvas pode estar redimensionado via CSS
+    offX += (e.clientX - lastX) * scaleView;
+    offY += (e.clientY - lastY) * scaleView;
+    lastX = e.clientX; lastY = e.clientY;
+    draw();
+  });
+  ["pointerup","pointercancel"].forEach(ev =>
+    canvas.addEventListener(ev, () => dragging = false));
+
+  dlBtn.addEventListener("click", () => {
+    if (!img) return;
+    canvas.toBlob(blob => {
+      if (!blob) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "foto-" + formatEl.value + ".jpg";
+      document.body.appendChild(a); a.click(); a.remove();
+    }, "image/jpeg", 0.92);
+  });
+})();
+</script>
+</Fragment>
+</Base>

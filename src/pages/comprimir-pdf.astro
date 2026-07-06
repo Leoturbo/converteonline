@@ -1,0 +1,145 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="Comprimir PDF Online Grátis — Reduzir Tamanho de PDF | ConverteOnline"
+  description="Reduza o tamanho de PDFs escaneados para caber no limite de upload de sites e sistemas. Funciona no navegador, sem enviar o arquivo. Grátis e sem marca d'água."
+  canonical="https://converteonline.com.br/comprimir-pdf"
+>
+<Fragment slot="head">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Como diminuir o tamanho de um PDF grátis?","acceptedAnswer":{"@type":"Answer","text":"Arraste o PDF na ferramenta e escolha o nível de compressão. As páginas são reprocessadas no seu navegador e o novo PDF, menor, fica pronto para download."}},
+{"@type":"Question","name":"O PDF perde qualidade?","acceptedAnswer":{"@type":"Answer","text":"A compressão reprocessa as páginas como imagem. No nível equilibrado, a leitura permanece nítida. PDFs com texto selecionável perdem a seleção de texto — ideal para documentos escaneados."}},
+{"@type":"Question","name":"O arquivo é enviado para algum servidor?","acceptedAnswer":{"@type":"Answer","text":"Não. Todo o processamento acontece no seu navegador, o que torna a ferramenta segura até para documentos sigilosos."}}]}
+</script>
+</Fragment>
+
+<main class="wrap">
+  <p class="crumb"><a href="/">← Todas as ferramentas</a></p>
+  <div class="hero">
+    <h1>Comprimir <em>PDF</em> para caber no limite de upload</h1>
+    <p>PDF escaneado grande demais para o sistema? Reduza o tamanho aqui, sem enviar o arquivo para lugar nenhum.</p>
+  </div>
+
+  <div class="tool">
+    <div class="controls" style="margin:0 0 16px">
+      <label>Nível de compressão:
+        <select class="num" id="level" style="width:auto">
+          <option value="high">Máxima (arquivo bem menor)</option>
+          <option value="balanced" selected>Equilibrada (recomendado)</option>
+          <option value="light">Leve (melhor qualidade)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Selecionar ou arrastar um PDF para comprimir">
+      <div class="dz-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 12 12 15 15"/><line x1="12" y1="12" x2="12" y2="19"/>
+        </svg>
+      </div>
+      <strong>Arraste o PDF aqui</strong>
+      <span>ou toque para escolher no aparelho</span>
+      <div class="dz-formats"><i>PDF</i></div>
+    </div>
+    <input type="file" id="fileInput" accept="application/pdf,.pdf">
+
+    <div class="results" id="results"></div>
+  </div>
+
+  <div class="content">
+    <section>
+      <h2>Quando comprimir um PDF é necessário</h2>
+      <p>Sistemas de <strong>peticionamento (PJe, e-SAJ), gov.br, faculdades e RHs</strong> costumam limitar anexos a 2 MB, 5 MB ou 10 MB. Documentos escaneados estouram esse limite com facilidade. Esta ferramenta reprocessa cada página no seu navegador com compressão inteligente e entrega um arquivo <strong>até 90% menor</strong>, sem marca d'água.</p>
+    </section>
+    <section>
+      <h2>Uma observação honesta sobre o resultado</h2>
+      <p>A compressão converte as páginas em imagem otimizada — perfeito para <strong>documentos escaneados e fotos</strong>, que são os casos que estouram limites. Em PDFs de texto puro (gerados pelo Word, por exemplo), o texto deixa de ser selecionável e o ganho de tamanho é pequeno, porque esses arquivos já nascem leves. Precisa juntar várias fotos num PDF? Use <a href="/imagens-para-pdf">imagens para PDF</a>.</p>
+    </section>
+    <section id="faq">
+      <h2>Perguntas frequentes</h2>
+      <details><summary>Qual nível devo escolher?</summary><p>Comece pelo Equilibrado. Se ainda ficar acima do limite do sistema, use a compressão Máxima.</p></details>
+      <details><summary>Tem limite de páginas?</summary><p>Não há limite fixo, mas PDFs muito grandes (100+ páginas) podem demorar em celulares mais simples, já que todo o trabalho acontece no seu aparelho.</p></details>
+      <details><summary>PDFs com senha funcionam?</summary><p>Não. Remova a senha do documento antes de comprimir.</p></details>
+    </section>
+  </div>
+</main>
+
+<Fragment slot="footer-nav"><a href="/">Todas as ferramentas</a><a href="/imagens-para-pdf">Imagens → PDF</a><a href="/compressor-foto">Comprimir foto</a><a href="/politica-de-privacidade">Privacidade</a></Fragment>
+
+<Fragment slot="scripts">
+<script src="/shared.js" is:inline></script>
+<script is:inline>
+(function(){
+  const dz = document.getElementById("dropzone");
+  const input = document.getElementById("fileInput");
+  const results = document.getElementById("results");
+  const levelEl = document.getElementById("level");
+
+  const LEVELS = {
+    high:     { scale: 1.2, quality: 0.5 },
+    balanced: { scale: 1.5, quality: 0.65 },
+    light:    { scale: 2.0, quality: 0.8 }
+  };
+
+  setupDropzone(dz, input, files => files.forEach(compress));
+
+  async function compress(file){
+    if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)){
+      const c = createCard(results, file.name);
+      c.fail("Este arquivo não é um PDF.");
+      return;
+    }
+    const card = createCard(results, file.name);
+    try{
+      card.setStatus("Carregando leitor de PDF…");
+      await loadLib("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      await loadLib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+      const { jsPDF } = window.jspdf;
+      const opts = LEVELS[levelEl.value];
+
+      const buf = await file.arrayBuffer();
+      const doc = await pdfjsLib.getDocument({ data: buf }).promise;
+      let pdf = null;
+
+      for (let p = 1; p <= doc.numPages; p++){
+        card.setStatus("Comprimindo página " + p + " de " + doc.numPages + "…");
+        const page = await doc.getPage(p);
+        const vp = page.getViewport({ scale: opts.scale });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(vp.width);
+        canvas.height = Math.round(vp.height);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#FFF"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+        const dataUrl = canvas.toDataURL("image/jpeg", opts.quality);
+        const w = canvas.width, h = canvas.height;
+        const orient = w > h ? "l" : "p";
+        if (!pdf) pdf = new jsPDF({ orientation: orient, unit: "px", format: [w, h] });
+        else pdf.addPage([w, h], orient);
+        pdf.addImage(dataUrl, "JPEG", 0, 0, w, h);
+      }
+
+      const blob = pdf.output("blob");
+      const url = URL.createObjectURL(blob);
+      const name = file.name.replace(/\.pdf$/i, "") + "-comprimido.pdf";
+      if (blob.size >= file.size){
+        card.done(url, name, file.size, blob.size);
+        card.setStatus("Este PDF já estava otimizado — o resultado não ficou menor que o original.");
+      } else {
+        card.done(url, name, file.size, blob.size);
+      }
+    }catch(e){
+      card.fail(e && /password/i.test(String(e.message)) ?
+        "Este PDF está protegido por senha. Remova a senha e tente novamente." :
+        (e.message || "Não foi possível processar este PDF."));
+    }
+  }
+})();
+</script>
+</Fragment>
+</Base>

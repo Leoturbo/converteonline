@@ -1,0 +1,103 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="Converter Imagem para JPG Online Grátis — HEIC, PNG, WEBP | ConverteOnline"
+  description="Converta foto HEIC do iPhone, PNG ou WEBP para JPG grátis, direto no navegador. Sem upload, sem cadastro, sem limite. Ideal para currículo (Gupy), Detran e Poupatempo."
+  canonical="https://converteonline.com.br/conversor-jpg"
+  badge="🔒 Suas fotos nunca saem do seu aparelho"
+>
+<Fragment slot="head">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Como converter foto HEIC do iPhone para JPG?","acceptedAnswer":{"@type":"Answer","text":"Arraste a foto HEIC para a ferramenta. A conversão acontece no seu próprio navegador, sem enviar o arquivo para nenhum servidor."}},
+{"@type":"Question","name":"É seguro? Minhas fotos são enviadas para algum servidor?","acceptedAnswer":{"@type":"Answer","text":"Não. Toda a conversão acontece localmente no seu dispositivo. Suas imagens nunca saem do seu celular ou computador."}},
+{"@type":"Question","name":"Existe limite de conversões ou preciso criar conta?","acceptedAnswer":{"@type":"Answer","text":"Não há limite e não é preciso criar conta. Converta quantas imagens quiser, gratuitamente."}}]}
+</script>
+</Fragment>
+
+<main class="wrap">
+  <p class="crumb"><a href="/">← Todas as ferramentas</a></p>
+  <div class="hero">
+    <h1>Converter imagem para <em>JPG</em> grátis e sem enviar nada</h1>
+    <p>Funciona com <strong>HEIC do iPhone</strong>, PNG, WEBP, BMP e GIF. Conversão instantânea, privada e sem limite.</p>
+  </div>
+
+  <div class="tool">
+    <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Selecionar ou arrastar imagens para converter">
+      <div class="dz-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <strong>Arraste suas fotos aqui</strong>
+      <span>ou toque para escolher no aparelho</span>
+      <div class="dz-formats"><i>HEIC</i><i>PNG</i><i>WEBP</i><i>BMP</i><i>GIF</i></div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*,.heic,.heif" multiple>
+
+    <div class="controls">
+      <label>Qualidade do JPG
+        <input type="range" id="quality" min="50" max="100" value="90">
+        <span id="qualityVal" style="font-weight:700;color:var(--ink);min-width:38px">90%</span>
+      </label>
+    </div>
+
+    <div class="results" id="results"></div>
+  </div>
+
+  <div class="content">
+    <section id="heic">
+      <h2>Foto HEIC do iPhone não abre no computador? Resolva aqui</h2>
+      <p>Desde o iOS 11, o iPhone salva fotos no formato <strong>HEIC</strong>, que ocupa menos espaço mas <strong>não abre no Windows</strong>, em muitos sites de emprego e em sistemas do governo. Arraste a foto acima: ela vira JPG na hora, direto no seu aparelho, sem instalar nada.</p>
+    </section>
+    <section id="curriculo">
+      <h2>Converter foto para currículo, Gupy e vagas de emprego</h2>
+      <p>Plataformas como <strong>Gupy, Vagas.com e InfoJobs</strong> costumam recusar fotos em PNG ou HEIC. Converta sua foto de perfil para JPG em um clique. Se o site tiver limite de tamanho, use nosso <a href="/compressor-foto">compressor de foto para tamanho exato</a>.</p>
+    </section>
+    <section id="documentos">
+      <h2>Foto de documento para Detran, Poupatempo e gov.br</h2>
+      <p>Sistemas públicos normalmente só aceitam anexos em JPG. Se sua CNH, RG ou comprovante fotografado foi recusado, converta aqui. Como o processamento é 100% local, <strong>seu documento nunca é enviado a servidor algum</strong>.</p>
+    </section>
+    <section id="faq">
+      <h2>Perguntas frequentes</h2>
+      <details><summary>É grátis? Existe limite?</summary><p>Sim, 100% grátis e sem limite. Sem cadastro, e-mail ou cartão.</p></details>
+      <details><summary>Minhas fotos ficam salvas em algum lugar?</summary><p>Não. A conversão acontece na memória do seu navegador. Ao fechar a página, nada permanece.</p></details>
+      <details><summary>O que acontece com o fundo transparente do PNG?</summary><p>O JPG não suporta transparência, então o fundo é preenchido com branco automaticamente.</p></details>
+      <details><summary>Por que a primeira conversão de HEIC demora mais?</summary><p>Na primeira foto HEIC, o site carrega um decodificador extra. As próximas são bem mais rápidas.</p></details>
+    </section>
+  </div>
+</main>
+
+<Fragment slot="footer-nav"><a href="/">Todas as ferramentas</a><a href="/compressor-foto">Comprimir foto</a><a href="/imagens-para-pdf">Imagens → PDF</a><a href="/politica-de-privacidade">Privacidade</a></Fragment>
+
+<Fragment slot="scripts">
+<script src="/shared.js" is:inline></script>
+<script is:inline>
+(function(){
+  const dz = document.getElementById("dropzone");
+  const input = document.getElementById("fileInput");
+  const results = document.getElementById("results");
+  const qEl = document.getElementById("quality");
+  const qVal = document.getElementById("qualityVal");
+  qEl.addEventListener("input", () => qVal.textContent = qEl.value + "%");
+
+  setupDropzone(dz, input, files => files.forEach(convert));
+
+  async function convert(file){
+    const card = createCard(results, file.name);
+    try{
+      const img = await loadImage(file, s => card.setStatus(s));
+      card.setStatus("Convertendo…");
+      const jpg = await canvasToJpg(img, qEl.value / 100);
+      const url = URL.createObjectURL(jpg);
+      const name = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+      card.done(url, name, file.size, jpg.size, url);
+    }catch(e){
+      card.fail(e.message || "Não foi possível converter este arquivo.");
+    }
+  }
+})();
+</script>
+</Fragment>
+</Base>

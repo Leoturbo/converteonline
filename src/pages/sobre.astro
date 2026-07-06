@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="Sobre o ConverteOnline — Ferramentas que respeitam sua privacidade"
+  description="O ConverteOnline oferece ferramentas gratuitas de conversão e compressão que rodam 100% no navegador. Conheça a proposta do projeto."
+  canonical="https://converteonline.com.br/sobre"
+  showAds={false}
+>
+<main class="wrap">
+  <p class="crumb"><a href="/">← Todas as ferramentas</a></p>
+  <div class="content" style="padding-top:24px">
+    <div class="hero" style="text-align:left;padding-top:0">
+      <h1>Sobre o ConverteOnline</h1>
+    </div>
+
+    <section>
+      <h2>Por que este site existe</h2>
+      <p>Todo mundo já passou por isso: a foto do iPhone que não abre no computador da empresa, o edital do concurso que exige "imagem de até 200 KB", o sistema do Detran que recusa PNG, o PDF escaneado grande demais para anexar. São problemas pequenos que travam coisas grandes — uma inscrição, uma vaga de emprego, um documento com prazo. O ConverteOnline nasceu para resolver exatamente essas situações, em menos de um minuto, no celular ou no computador.</p>
+    </section>
+
+    <section>
+      <h2>A diferença: nada sai do seu aparelho</h2>
+      <p>Os conversores tradicionais enviam seu arquivo para um servidor, processam lá e devolvem. Isso é lento em conexões móveis e significa que suas fotos e documentos passam por máquinas de terceiros. Aqui é diferente: usamos a tecnologia do próprio navegador (como o Canvas do HTML5) para processar tudo <strong>localmente, no seu dispositivo</strong>. O resultado é triplo: velocidade instantânea, privacidade total e nenhum limite de uso — não há custo de servidor para repassar.</p>
+    </section>
+
+    <section>
+      <h2>Gratuito, sem cadastro, sem pegadinha</h2>
+      <p>Todas as ferramentas são e continuarão gratuitas, sem cadastro, sem marca d'água e sem limite de conversões. O site se mantém com anúncios discretos, posicionados fora do caminho do seu trabalho. Encontrou um problema ou tem sugestão de nova ferramenta? Escreva para <strong>contato@converteonline.com.br</strong> — o projeto evolui com o feedback de quem usa.</p>
+    </section>
+
+    <section>
+      <h2>Ferramentas disponíveis</h2>
+      <p><a href="/conversor-jpg">Converter imagem para JPG</a> · <a href="/compressor-foto">Comprimir foto para tamanho exato</a> · <a href="/foto-3x4">Foto 3x4 online</a> · <a href="/imagens-para-pdf">Juntar imagens em PDF</a> · <a href="/comprimir-pdf">Comprimir PDF</a> · <a href="/contador-caracteres">Contador de caracteres</a> · <a href="/assinatura-email">Gerador de assinatura de e-mail</a></p>
+    </section>
+  </div>
+</main>
+
+<Fragment slot="footer-nav"><a href="/">Todas as ferramentas</a><a href="/politica-de-privacidade">Privacidade</a></Fragment>
+</Base>

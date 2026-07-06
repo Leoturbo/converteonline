@@ -1,0 +1,180 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="Juntar Imagens em PDF Online Grátis — Fotos para PDF | ConverteOnline"
+  description="Transforme várias fotos (JPG, PNG, HEIC) em um único PDF, direto no navegador. Grátis, sem enviar arquivos, sem marca d'água. Ideal para enviar documentos por e-mail e sistemas."
+  canonical="https://converteonline.com.br/imagens-para-pdf"
+>
+<Fragment slot="head">
+<style is:global>
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.thumb{position:relative;width:84px}
+.thumb img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+.thumb .n{position:absolute;top:4px;left:4px;background:var(--pine);color:#fff;font-size:.65rem;
+  font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.thumb button{position:absolute;top:4px;right:4px;background:#fff;border:1px solid var(--line);
+  border-radius:50%;width:20px;height:20px;line-height:1;font-size:.7rem;cursor:pointer;color:#A33}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Como transformar fotos em um PDF só?","acceptedAnswer":{"@type":"Answer","text":"Selecione as fotos na ordem desejada, confira as miniaturas e toque em Gerar PDF. Cada imagem vira uma página do documento."}},
+{"@type":"Question","name":"O PDF tem marca d'água ou limite de páginas?","acceptedAnswer":{"@type":"Answer","text":"Não. O PDF é gerado limpo, sem marca d'água, e você pode juntar quantas imagens quiser."}},
+{"@type":"Question","name":"Minhas fotos são enviadas para algum servidor?","acceptedAnswer":{"@type":"Answer","text":"Não. O PDF é montado dentro do seu próprio navegador. Nenhum arquivo sai do seu aparelho."}}]}
+</script>
+</Fragment>
+
+<main class="wrap">
+  <p class="crumb"><a href="/">← Todas as ferramentas</a></p>
+  <div class="hero">
+    <h1>Juntar imagens em um <em>PDF</em> único</h1>
+    <p>Fotos de documentos, comprovantes ou trabalhos viram um PDF organizado, pronto para enviar. Sem marca d'água, sem limite.</p>
+  </div>
+
+  <div class="tool">
+    <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Selecionar ou arrastar imagens para juntar em PDF">
+      <div class="dz-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+        </svg>
+      </div>
+      <strong>Arraste as fotos aqui</strong>
+      <span>na ordem em que devem aparecer no PDF</span>
+      <div class="dz-formats"><i>JPG</i><i>PNG</i><i>HEIC</i><i>WEBP</i></div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*,.heic,.heif" multiple>
+
+    <div class="thumbs" id="thumbs"></div>
+
+    <div class="controls" id="pdfControls" style="display:none">
+      <label>Tamanho da página:
+        <select class="num" id="pageSize" style="width:auto">
+          <option value="a4" selected>A4</option>
+          <option value="fit">Igual à imagem</option>
+        </select>
+      </label>
+    </div>
+    <button class="btn btn-primary btn-block" id="genBtn" style="display:none">Gerar PDF</button>
+    <div class="results" id="results"></div>
+  </div>
+
+  <div class="content">
+    <section>
+      <h2>Fotografar documentos e enviar como PDF profissional</h2>
+      <p>Muitos sistemas — <strong>peticionamento eletrônico, RH de empresas, faculdades, gov.br</strong> — pedem documentos "em um único arquivo PDF". Se você fotografou RG, comprovante de residência e diploma com o celular, junte tudo aqui em segundos: cada foto vira uma página, na ordem que você escolher, sem marca d'água.</p>
+    </section>
+    <section>
+      <h2>Privacidade de verdade para seus documentos</h2>
+      <p>Diferente dos conversores tradicionais, o PDF é montado <strong>dentro do seu navegador</strong> — suas fotos de documentos nunca são enviadas para servidor nenhum. Se o PDF final ficar grande demais para o sistema, use o <a href="/comprimir-pdf">compressor de PDF</a>.</p>
+    </section>
+    <section id="faq">
+      <h2>Perguntas frequentes</h2>
+      <details><summary>Posso mudar a ordem das fotos?</summary><p>Sim: a ordem do PDF segue a ordem de seleção. Use o × nas miniaturas para remover uma foto e adicione novamente na posição desejada.</p></details>
+      <details><summary>Qual a diferença entre A4 e "igual à imagem"?</summary><p>A4 centraliza cada foto numa página padrão de impressão. "Igual à imagem" cria páginas do tamanho exato de cada foto, sem margens.</p></details>
+      <details><summary>Funciona com HEIC do iPhone?</summary><p>Sim, as fotos HEIC são convertidas automaticamente antes de entrar no PDF.</p></details>
+    </section>
+  </div>
+</main>
+
+<Fragment slot="footer-nav"><a href="/">Todas as ferramentas</a><a href="/comprimir-pdf">Comprimir PDF</a><a href="/conversor-jpg">Converter JPG</a><a href="/politica-de-privacidade">Privacidade</a></Fragment>
+
+<Fragment slot="scripts">
+<script src="/shared.js" is:inline></script>
+<script is:inline>
+(function(){
+  const dz = document.getElementById("dropzone");
+  const input = document.getElementById("fileInput");
+  const thumbs = document.getElementById("thumbs");
+  const genBtn = document.getElementById("genBtn");
+  const pdfControls = document.getElementById("pdfControls");
+  const pageSizeEl = document.getElementById("pageSize");
+  const results = document.getElementById("results");
+  const queue = []; // {file, thumbEl}
+
+  setupDropzone(dz, input, files => {
+    files.forEach(addFile);
+    refreshUI();
+  });
+
+  function addFile(file){
+    const wrap = document.createElement("div");
+    wrap.className = "thumb";
+    wrap.innerHTML = '<span class="n"></span><button type="button" aria-label="Remover">×</button>';
+    const im = document.createElement("img"); im.alt = "";
+    wrap.insertBefore(im, wrap.firstChild);
+    const item = { file, el: wrap };
+    wrap.querySelector("button").addEventListener("click", () => {
+      queue.splice(queue.indexOf(item), 1);
+      wrap.remove(); refreshUI();
+    });
+    queue.push(item);
+    thumbs.appendChild(wrap);
+    // Miniatura (HEIC exibe ícone genérico até a geração)
+    if (isHeic(file)){
+      im.style.background = "var(--lime)";
+      im.alt = "HEIC";
+    } else {
+      im.src = URL.createObjectURL(file);
+    }
+  }
+
+  function refreshUI(){
+    queue.forEach((q, i) => q.el.querySelector(".n").textContent = i + 1);
+    const has = queue.length > 0;
+    genBtn.style.display = has ? "block" : "none";
+    pdfControls.style.display = has ? "flex" : "none";
+  }
+
+  genBtn.addEventListener("click", async () => {
+    if (!queue.length) return;
+    results.innerHTML = "";
+    const card = createCard(results, "documento.pdf");
+    genBtn.disabled = true;
+    try{
+      card.setStatus("Carregando gerador de PDF…");
+      await loadLib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+      const { jsPDF } = window.jspdf;
+      const fitMode = pageSizeEl.value === "fit";
+      let pdf = null;
+      let totalIn = 0;
+
+      for (let i = 0; i < queue.length; i++){
+        card.setStatus("Processando imagem " + (i + 1) + " de " + queue.length + "…");
+        const file = queue[i].file;
+        totalIn += file.size;
+        const img = await loadImage(file);
+        const jpgBlob = await canvasToJpg(img, 0.85, 2000); // limita a 2000px p/ PDF leve
+        const dataUrl = await new Promise(res => {
+          const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(jpgBlob);
+        });
+        const iw = Math.min(img.naturalWidth, 2000);
+        const ih = Math.round(img.naturalHeight * iw / img.naturalWidth);
+
+        if (fitMode){
+          const orient = iw > ih ? "l" : "p";
+          if (!pdf) pdf = new jsPDF({ orientation: orient, unit: "px", format: [iw, ih] });
+          else pdf.addPage([iw, ih], orient);
+          pdf.addImage(dataUrl, "JPEG", 0, 0, iw, ih);
+        } else {
+          if (!pdf) pdf = new jsPDF({ unit: "mm", format: "a4" });
+          else pdf.addPage("a4", "p");
+          const pw = 210, ph = 297, margin = 10;
+          const scale = Math.min((pw - 2*margin) / iw, (ph - 2*margin) / ih);
+          const w = iw * scale, h = ih * scale;
+          pdf.addImage(dataUrl, "JPEG", (pw - w)/2, (ph - h)/2, w, h);
+        }
+      }
+
+      const blob = pdf.output("blob");
+      const url = URL.createObjectURL(blob);
+      card.done(url, "documento.pdf", totalIn, blob.size);
+    }catch(e){
+      card.fail(e.message || "Não foi possível gerar o PDF.");
+    }finally{
+      genBtn.disabled = false;
+    }
+  });
+})();
+</script>
+</Fragment>
+</Base>

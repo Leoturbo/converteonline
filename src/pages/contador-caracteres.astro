@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="Contador de Caracteres e Palavras Online — Grátis e em Tempo Real | ConverteOnline"
+  description="Conte caracteres (com e sem espaços), palavras, frases e parágrafos em tempo real. Grátis, com limites de referência para Instagram, Twitter/X, redação e meta description."
+  canonical="https://converteonline.com.br/contador-caracteres"
+  badge="🔒 Nada é enviado ou salvo"
+>
+<Fragment slot="head">
+<style is:global>
+#texto{width:100%;min-height:220px;font-family:inherit;font-size:.95rem;line-height:1.6;
+  padding:16px;border:1px solid var(--line);border-radius:var(--radius);resize:vertical;background:var(--surface);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center}
+.stat b{display:block;font-family:"Sora",sans-serif;font-size:1.5rem;font-weight:800;color:var(--pine)}
+.stat span{font-size:.75rem;color:var(--ink-soft)}
+.limits{margin-top:18px}
+.limit-row{display:flex;align-items:center;gap:10px;font-size:.83rem;color:var(--ink-soft);
+  padding:8px 0;border-bottom:1px solid var(--line)}
+.limit-row:last-child{border-bottom:none}
+.limit-row .bar{flex:1;height:6px;background:var(--line);border-radius:99px;overflow:hidden;min-width:80px}
+.limit-row .bar i{display:block;height:100%;background:var(--pine);width:0%;transition:width .2s}
+.limit-row.over .bar i{background:#C0392B}
+.limit-row .val{min-width:96px;text-align:right;font-variant-numeric:tabular-nums}
+.limit-row.over .val{color:#C0392B;font-weight:700}
+</style>
+</Fragment>
+
+<main class="wrap">
+  <p class="crumb"><a href="/">← Todas as ferramentas</a></p>
+  <div class="hero">
+    <h1>Contador de <em>caracteres</em> e palavras</h1>
+    <p>Cole ou digite o texto e acompanhe a contagem em tempo real, com os limites das principais plataformas.</p>
+  </div>
+
+  <div class="tool">
+    <textarea id="texto" placeholder="Cole ou digite seu texto aqui…" aria-label="Texto para contagem"></textarea>
+
+    <div class="stats">
+      <div class="stat"><b id="sChars">0</b><span>caracteres</span></div>
+      <div class="stat"><b id="sCharsNs">0</b><span>sem espaços</span></div>
+      <div class="stat"><b id="sWords">0</b><span>palavras</span></div>
+      <div class="stat"><b id="sSent">0</b><span>frases</span></div>
+      <div class="stat"><b id="sPara">0</b><span>parágrafos</span></div>
+    </div>
+
+    <div class="panel limits">
+      <strong style="font-size:.85rem">Limites de referência</strong>
+      <div id="limitRows"></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <section>
+      <h2>Para que serve um contador de caracteres</h2>
+      <p>Quase tudo na internet tem limite de texto: a <strong>bio do Instagram</strong> aceita 150 caracteres, um <strong>post no X (Twitter)</strong> aceita 280, a <strong>meta description</strong> ideal para o Google fica em torno de 155, e formulários de inscrição frequentemente cortam campos em 500 ou 1.000 caracteres. Escrever no escuro e ver o texto cortado depois é frustrante — aqui você acompanha tudo em tempo real, com barras que avisam quando um limite estoura.</p>
+    </section>
+    <section>
+      <h2>Contando palavras para redação e trabalhos</h2>
+      <p>Para <strong>redações de vestibular, resumos e artigos</strong>, o que importa é o número de palavras. A contagem considera qualquer sequência separada por espaços ou quebras de linha, o mesmo critério do Word e do Google Docs. Seu texto <strong>não é enviado nem salvo</strong>: tudo roda no seu navegador e desaparece quando você fecha a página.</p>
+    </section>
+  </div>
+</main>
+
+<Fragment slot="footer-nav"><a href="/">Todas as ferramentas</a><a href="/assinatura-email">Assinatura de e-mail</a><a href="/conversor-jpg">Converter JPG</a><a href="/politica-de-privacidade">Privacidade</a></Fragment>
+
+<Fragment slot="scripts">
+<script is:inline>
+(function(){
+  "use strict";
+  const ta = document.getElementById("texto");
+  const els = {
+    chars: document.getElementById("sChars"),
+    charsNs: document.getElementById("sCharsNs"),
+    words: document.getElementById("sWords"),
+    sent: document.getElementById("sSent"),
+    para: document.getElementById("sPara")
+  };
+  const LIMITS = [
+    ["Bio do Instagram", 150],
+    ["Post no X (Twitter)", 280],
+    ["Meta description (Google)", 155],
+    ["Título de anúncio (Google Ads)", 30],
+    ["SMS", 160],
+    ["Legenda do Instagram", 2200]
+  ];
+  const rowsWrap = document.getElementById("limitRows");
+  const rows = LIMITS.map(([name, max]) => {
+    const row = document.createElement("div");
+    row.className = "limit-row";
+    row.innerHTML = "<span style='min-width:180px'>" + name + "</span>" +
+      "<div class='bar'><i></i></div><span class='val'></span>";
+    rowsWrap.appendChild(row);
+    return { row, max, bar: row.querySelector("i"), val: row.querySelector(".val") };
+  });
+
+  function update(){
+    const t = ta.value;
+    const chars = t.length;
+    els.chars.textContent = chars.toLocaleString("pt-BR");
+    els.charsNs.textContent = t.replace(/\s/g, "").length.toLocaleString("pt-BR");
+    els.words.textContent = (t.trim() ? t.trim().split(/\s+/).length : 0).toLocaleString("pt-BR");
+    els.sent.textContent = (t.match(/[.!?…]+(\s|$)/g) || []).length.toLocaleString("pt-BR");
+    els.para.textContent = (t.trim() ? t.trim().split(/\n\s*\n|\n/).filter(p => p.trim()).length : 0).toLocaleString("pt-BR");
+
+    rows.forEach(r => {
+      const pct = Math.min(100, chars / r.max * 100);
+      r.bar.style.width = pct + "%";
+      r.val.textContent = chars.toLocaleString("pt-BR") + " / " + r.max.toLocaleString("pt-BR");
+      r.row.classList.toggle("over", chars > r.max);
+    });
+  }
+  ta.addEventListener("input", update);
+  update();
+})();
+</script>
+</Fragment>
+</Base>

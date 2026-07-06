@@ -1,0 +1,139 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="Comprimir Foto para 200 KB, 500 KB ou Tamanho Exato — Grátis | ConverteOnline"
+  description="Reduza fotos para o tamanho exigido pelo edital ou site: 100 KB, 200 KB, 500 KB ou qualquer valor. Funciona no navegador, sem enviar arquivos. Ideal para gov.br, concursos e Gupy."
+  canonical="https://converteonline.com.br/compressor-foto"
+  badge="🔒 Suas fotos nunca saem do seu aparelho"
+>
+<Fragment slot="head">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Como reduzir uma foto para menos de 200 KB?","acceptedAnswer":{"@type":"Answer","text":"Escolha o tamanho máximo desejado (por exemplo 200 KB), arraste a foto e a ferramenta ajusta a qualidade e as dimensões automaticamente até ficar abaixo do limite."}},
+{"@type":"Question","name":"A foto perde muita qualidade?","acceptedAnswer":{"@type":"Answer","text":"A ferramenta busca a maior qualidade possível dentro do limite escolhido, reduzindo primeiro a compressão e só depois as dimensões, se necessário."}},
+{"@type":"Question","name":"Serve para inscrição em concurso e gov.br?","acceptedAnswer":{"@type":"Answer","text":"Sim. Basta informar o limite exigido pelo edital ou sistema (como 200 KB) e usar o JPG gerado."}}]}
+</script>
+</Fragment>
+
+<main class="wrap">
+  <p class="crumb"><a href="/">← Todas as ferramentas</a></p>
+  <div class="hero">
+    <h1>Comprimir foto para um <em>tamanho exato</em></h1>
+    <p>O edital pede foto de até 200 KB? O site recusa seu arquivo por ser grande demais? Escolha o limite e a ferramenta ajusta tudo automaticamente.</p>
+  </div>
+
+  <div class="tool">
+    <div class="controls" style="margin:0 0 16px">
+      <label>Tamanho máximo:
+        <select class="num" id="preset">
+          <option value="100">100 KB</option>
+          <option value="200" selected>200 KB</option>
+          <option value="300">300 KB</option>
+          <option value="500">500 KB</option>
+          <option value="1024">1 MB</option>
+          <option value="custom">Outro…</option>
+        </select>
+      </label>
+      <label id="customWrap" style="display:none">Valor em KB:
+        <input type="number" class="num" id="customKb" min="10" max="10240" value="200">
+      </label>
+    </div>
+
+    <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Selecionar ou arrastar fotos para comprimir">
+      <div class="dz-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>
+        </svg>
+      </div>
+      <strong>Arraste suas fotos aqui</strong>
+      <span>ou toque para escolher no aparelho</span>
+      <div class="dz-formats"><i>JPG</i><i>PNG</i><i>HEIC</i><i>WEBP</i></div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*,.heic,.heif" multiple>
+
+    <div class="results" id="results"></div>
+  </div>
+
+  <div class="content">
+    <section>
+      <h2>Foto recusada por exceder o limite? É isso que este site resolve</h2>
+      <p>Sistemas de inscrição de <strong>concursos públicos, gov.br, Detran e plataformas de emprego</strong> impõem limites rígidos de upload — geralmente 200 KB ou 500 KB. Fotos de celular moderno passam fácil de 3 MB. Esta ferramenta encontra automaticamente a <strong>melhor qualidade possível dentro do limite</strong> que você escolher: primeiro reduz a compressão e, só se preciso, diminui as dimensões da imagem.</p>
+    </section>
+    <section>
+      <h2>Como funciona (e por que é seguro)</h2>
+      <p>Tudo acontece <strong>dentro do seu navegador</strong>: a foto nunca é enviada para servidor nenhum, o que torna o processo instantâneo e seguro até para documentos como RG e CNH. Não há limite de uso nem necessidade de cadastro. Precisa apenas converter o formato sem reduzir? Use o <a href="/conversor-jpg">conversor de imagem para JPG</a>.</p>
+    </section>
+    <section id="faq">
+      <h2>Perguntas frequentes</h2>
+      <details><summary>Qual limite devo escolher?</summary><p>O que o edital ou o site informar. Na dúvida, 200 KB é o valor mais comum em sistemas públicos brasileiros.</p></details>
+      <details><summary>A foto perde qualidade?</summary><p>Alguma perda é inevitável ao comprimir, mas a ferramenta busca a maior qualidade que caiba no limite — em vez de aplicar uma compressão fixa e exagerada.</p></details>
+      <details><summary>Funciona com foto HEIC do iPhone?</summary><p>Sim. O arquivo é decodificado e comprimido direto no seu aparelho.</p></details>
+    </section>
+  </div>
+</main>
+
+<Fragment slot="footer-nav"><a href="/">Todas as ferramentas</a><a href="/conversor-jpg">Converter JPG</a><a href="/foto-3x4">Foto 3x4</a><a href="/politica-de-privacidade">Privacidade</a></Fragment>
+
+<Fragment slot="scripts">
+<script src="/shared.js" is:inline></script>
+<script is:inline>
+(function(){
+  const dz = document.getElementById("dropzone");
+  const input = document.getElementById("fileInput");
+  const results = document.getElementById("results");
+  const preset = document.getElementById("preset");
+  const customWrap = document.getElementById("customWrap");
+  const customKb = document.getElementById("customKb");
+
+  preset.addEventListener("change", () => {
+    customWrap.style.display = preset.value === "custom" ? "flex" : "none";
+  });
+  function targetBytes(){
+    const kb = preset.value === "custom" ? parseInt(customKb.value, 10) || 200 : parseInt(preset.value, 10);
+    return Math.max(10, kb) * 1024;
+  }
+
+  setupDropzone(dz, input, files => files.forEach(compress));
+
+  async function compress(file){
+    const card = createCard(results, file.name);
+    const target = targetBytes();
+    try{
+      const img = await loadImage(file, s => card.setStatus(s));
+      card.setStatus("Comprimindo…");
+
+      let scale = 1;
+      let best = null;
+
+      // Até 4 níveis de redução de dimensão; em cada nível, busca binária de qualidade
+      for (let attempt = 0; attempt < 5 && !best; attempt++){
+        const maxW = Math.round(img.naturalWidth * scale);
+        let lo = 0.3, hi = 0.95, candidate = null;
+        for (let i = 0; i < 7; i++){
+          const q = (lo + hi) / 2;
+          const blob = await canvasToJpg(img, q, maxW);
+          if (blob.size <= target){ candidate = blob; lo = q; } else { hi = q; }
+        }
+        if (candidate) best = candidate;
+        else scale *= 0.7; // ainda não coube: reduz dimensões e tenta de novo
+      }
+      if (!best){
+        // último recurso: menor qualidade na menor escala
+        best = await canvasToJpg(img, 0.3, Math.round(img.naturalWidth * scale));
+      }
+
+      const url = URL.createObjectURL(best);
+      const name = file.name.replace(/\.[^.]+$/, "") + "-comprimida.jpg";
+      card.done(url, name, file.size, best.size, url);
+      if (best.size > target){
+        card.setStatus("Atenção: não foi possível atingir o limite sem degradar demais. Resultado: " + fmtSize(best.size));
+      }
+    }catch(e){
+      card.fail(e.message || "Não foi possível comprimir este arquivo.");
+    }
+  }
+})();
+</script>
+</Fragment>
+</Base>
